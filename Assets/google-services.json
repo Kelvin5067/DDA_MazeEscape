@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "93800186004",
+    "firebase_url": "https://dda-asg1-7ffc1-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "dda-asg1-7ffc1",
+    "storage_bucket": "dda-asg1-7ffc1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93800186004:android:7a949054835ae2ca79b481",
+        "android_client_info": {
+          "package_name": "sg.edu.ddaasg"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwfcaGYmMZg38LbFZNChVIZsg3WwAAQ18"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
