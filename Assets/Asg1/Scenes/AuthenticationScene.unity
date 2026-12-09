@@ -1562,7 +1562,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 210846753}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowSignIn
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &210846753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1704,7 +1716,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 221242089}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowForgotPassword
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &221242089
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1846,7 +1870,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 221800792}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: Authentication, Assembly-CSharp
+        m_MethodName: Login
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &221800792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4110,7 +4146,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 574434321}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowSignUp
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &574434321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5700,7 +5748,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 989711714}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: Authentication, Assembly-CSharp
+        m_MethodName: ForgotPassword
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &989711714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5751,6 +5811,8 @@ GameObject:
   - component: {fileID: 1015329055}
   - component: {fileID: 1015329054}
   - component: {fileID: 1015329053}
+  - component: {fileID: 1015329057}
+  - component: {fileID: 1015329058}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -5844,6 +5906,55 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1015329057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015329052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fca531b4223d3bd4f9975cdb79b7a7da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuNavigation
+  signInPanel: {fileID: 777634173}
+  signUpPanel: {fileID: 148868320}
+  forgotPasswordPanel: {fileID: 1707463471}
+  createUsernamePanel: {fileID: 2076795876}
+  mainMenuPanel: {fileID: 0}
+  playerProfilePanel: {fileID: 0}
+  scoreHistoryPanel: {fileID: 0}
+--- !u!114 &1015329058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015329052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0fd20419b60eff489f074800d0178b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Authentication
+  navigation: {fileID: 1015329057}
+  loginEmail: {fileID: 579352667}
+  loginPassword: {fileID: 2045169424}
+  signupEmail: {fileID: 321067814}
+  signupPassword: {fileID: 1701150659}
+  confirmPassword: {fileID: 409984082}
+  resetEmail: {fileID: 1728897597}
+  loginStatus: {fileID: 1401087657}
+  signupStatus: {fileID: 1144866107}
+  resetStatus: {fileID: 1210552289}
+  authenticationButtons:
+  - {fileID: 221800791}
+  - {fileID: 1273035399}
+  - {fileID: 989711713}
+  - {fileID: 574434320}
+  - {fileID: 221242088}
+  - {fileID: 210846752}
+  - {fileID: 1799789402}
 --- !u!1 &1033218508
 GameObject:
   m_ObjectHideFlags: 0
@@ -7262,7 +7373,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1273035400}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: Authentication, Assembly-CSharp
+        m_MethodName: SignUp
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1273035400
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9065,7 +9188,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1799789403}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowSignIn
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1799789403
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1089,7 +1089,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 169564606}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowMainMenu
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &169564606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2228,7 +2240,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 409984084}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowScoreHistory
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &409984084
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2587,7 +2611,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 444995927}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowMainMenu
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &444995927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2965,7 +3001,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 530465311}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329057}
+        m_TargetAssemblyTypeName: MenuNavigation, Assembly-CSharp
+        m_MethodName: ShowPlayerProfile
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &530465311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4222,6 +4270,7 @@ GameObject:
   - component: {fileID: 1015329055}
   - component: {fileID: 1015329054}
   - component: {fileID: 1015329053}
+  - component: {fileID: 1015329057}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -4314,6 +4363,25 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1015329057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015329052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fca531b4223d3bd4f9975cdb79b7a7da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuNavigation
+  signInPanel: {fileID: 0}
+  signUpPanel: {fileID: 0}
+  forgotPasswordPanel: {fileID: 0}
+  createUsernamePanel: {fileID: 0}
+  mainMenuPanel: {fileID: 131846537}
+  playerProfilePanel: {fileID: 210846749}
+  scoreHistoryPanel: {fileID: 2034335026}
 --- !u!1 &1063249099
 GameObject:
   m_ObjectHideFlags: 0
