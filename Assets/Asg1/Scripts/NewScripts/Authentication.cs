@@ -2,6 +2,10 @@ using System;
 using System.Threading.Tasks;
 using Firebase;
 using Firebase.Auth;
+using Firebase.Database;
+using UnityEngine.SceneManagement;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Firebase.Extensions;
 using TMPro;
 using UnityEngine;
@@ -13,7 +17,11 @@ public class Authentication : MonoBehaviour
     public TMP_InputField loginEmail, loginPassword, signupEmail, signupPassword, confirmPassword, resetEmail;
     public TMP_Text loginStatus, signupStatus, resetStatus;
     public Button[] authenticationButtons;
+    public TMP_InputField usernameInput;
+    public TMP_Text usernameStatus;
+    public Button usernameContinueButton;
     private FirebaseAuth auth;
+    private DatabaseReference database;
     private bool busy;
 
     void Start()
@@ -29,6 +37,7 @@ public class Authentication : MonoBehaviour
                 return;
             }
             auth = FirebaseAuth.DefaultInstance;
+            database = FirebaseDatabase.DefaultInstance.RootReference;
             auth.SignOut(); // Explicit sign-in for this stage.
             loginStatus.text = "";
             SetBusy(false);
@@ -38,6 +47,7 @@ public class Authentication : MonoBehaviour
     void SetBusy(bool value)
     {
         busy = value;
+        if (usernameContinueButton != null) usernameContinueButton.interactable = !value;
         foreach (Button button in authenticationButtons)
             if (button != null) button.interactable = !value;
     }
@@ -96,8 +106,96 @@ public class Authentication : MonoBehaviour
             if (ShowFailure(task, loginStatus)) return;
             loginPassword.text = "";
             loginStatus.text = "Sign in successful!";
-            // Stage 2: retrieve profile and navigate after successful login.
+            LoadProfile();
         });
+    }
+
+    void LoadProfile()
+    {
+        if (auth.CurrentUser == null) return;
+        SetBusy(true);
+        loginStatus.text = "Loading player profile...";
+        database.Child("players").Child(auth.CurrentUser.UserId).GetValueAsync().ContinueWithOnMainThread(task =>
+        {
+            if (this == null) return;
+            SetBusy(false);
+            if (task.IsFaulted || task.IsCanceled)
+            {
+                auth.SignOut();
+                loginStatus.text = "Could not load profile. Please sign in again.";
+                return;
+            }
+            if (task.Result.Child("username").Exists)
+                OpenMainMenu();
+            else
+            {
+                usernameStatus.text = "";
+                navigation.ShowCreateUsername();
+            }
+        });
+    }
+
+    public void CreateUsername()
+    {
+        if (busy || auth == null || auth.CurrentUser == null) return;
+        string username = usernameInput.text.Trim();
+        if (!Regex.IsMatch(username, @"^[A-Za-z0-9_]{3,20}$"))
+        {
+            usernameStatus.text = "Use 3–20 letters, numbers or underscores.";
+            return;
+        }
+        string key = username.ToLowerInvariant();
+        string uid = auth.CurrentUser.UserId;
+        string email = auth.CurrentUser.Email;
+        SetBusy(true);
+        usernameStatus.text = "Checking username...";
+        database.Child("usernames").Child(key).GetValueAsync().ContinueWithOnMainThread(check =>
+        {
+            if (this == null) return;
+            if (check.IsFaulted || check.IsCanceled)
+            {
+                SetBusy(false);
+                usernameStatus.text = "Could not check username. Please try again.";
+                return;
+            }
+            if (check.Result.Exists)
+            {
+                SetBusy(false);
+                usernameStatus.text = "Username already taken.";
+                return;
+            }
+            var profile = new Dictionary<string, object>
+            {
+                { "username", username }, { "email", email },
+                { "currentScore", 0 }, { "highestScore", 0 }, { "latestScore", 0 },
+                { "totalAttempts", 0 }, { "successfulAttempts", 0 }, { "failedAttempts", 0 }
+            };
+            var updates = new Dictionary<string, object>
+            {
+                { "players/" + uid, profile }, { "usernames/" + key, uid }
+            };
+            database.UpdateChildrenAsync(updates).ContinueWithOnMainThread(save =>
+            {
+                if (this == null) return;
+                SetBusy(false);
+                if (save.IsFaulted || save.IsCanceled)
+                {
+                    usernameStatus.text = "Could not save profile. Username may be taken. Try again.";
+                    return;
+                }
+                OpenMainMenu();
+            });
+        });
+    }
+
+    void OpenMainMenu()
+    {
+        if (!Application.CanStreamedLevelBeLoaded("MainMenuScene"))
+        {
+            loginStatus.text = usernameStatus.text = "Main menu scene is not in the build list.";
+            return;
+        }
+        SceneManager.LoadScene("MainMenuScene");
     }
 
     public void ForgotPassword()
