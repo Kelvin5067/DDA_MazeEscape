@@ -4271,6 +4271,7 @@ GameObject:
   - component: {fileID: 1015329054}
   - component: {fileID: 1015329053}
   - component: {fileID: 1015329057}
+  - component: {fileID: 1015329058}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -4382,6 +4383,33 @@ MonoBehaviour:
   mainMenuPanel: {fileID: 131846537}
   playerProfilePanel: {fileID: 210846749}
   scoreHistoryPanel: {fileID: 2034335026}
+--- !u!114 &1015329058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015329052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19f2f49ffcd937b4da71ed4fcba8bf7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
+  welcome: {fileID: 737922084}
+  bestScore: {fileID: 1176027238}
+  status: {fileID: 7806225}
+  profileStatus: {fileID: 989711713}
+  username: {fileID: 92678549}
+  email: {fileID: 1360207424}
+  highest: {fileID: 1728897598}
+  latest: {fileID: 320984833}
+  total: {fileID: 1197634676}
+  successful: {fileID: 392444337}
+  failed: {fileID: 1210552289}
+  playButton: {fileID: 1701150660}
+  profileButton: {fileID: 530465310}
+  historyButton: {fileID: 409984083}
+  logoutButton: {fileID: 2049813055}
 --- !u!1 &1063249099
 GameObject:
   m_ObjectHideFlags: 0
@@ -4735,7 +4763,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1144866108}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: MainMenuController, Assembly-CSharp
+        m_MethodName: ExitGame
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1144866108
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6093,7 +6133,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1701150661}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: MainMenuController, Assembly-CSharp
+        m_MethodName: PlayMaze
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1701150661
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6944,7 +6996,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2049813056}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1015329058}
+        m_TargetAssemblyTypeName: MainMenuController, Assembly-CSharp
+        m_MethodName: Logout
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2049813056
 MonoBehaviour:
   m_ObjectHideFlags: 0
