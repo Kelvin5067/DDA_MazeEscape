@@ -123,6 +123,9 @@ public class GameController : MonoBehaviour
     public GameObject resultPopup;
     public TMP_Text resultTitle, resultScore, resultStatus;
     public Button newAttemptButton, resultMenuButton;
+    public GameObject pausePopup;
+    public Button resumeButton, pauseMenuButton;
+    public TMP_Text pauseStatus;
     private bool resultSaved;
     private GameplayDatabase database;
     private bool ready, paused, saving;
@@ -134,6 +137,7 @@ public class GameController : MonoBehaviour
     private async void Start()
     {
         if (resultPopup != null) resultPopup.SetActive(false);
+        if (pausePopup != null) pausePopup.SetActive(false);
         startPosition = transform.position;
         currentHealth = maxHealth;
 
@@ -460,19 +464,31 @@ public class GameController : MonoBehaviour
         Time.timeScale = paused ? 0 : 1;
         Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = paused;
+        if (pausePopup != null) pausePopup.SetActive(paused);
+        if (paused && pauseStatus != null) pauseStatus.text = "Your attempt is paused.";
     }
+    public void ResumeGame() { if (paused && !saving) TogglePause(); }
+    public void PauseMainMenu() { if (paused && !saving) ReturnToMenu(); }
     async void ReturnToMenu()
     {
         if (saving) return;
         saving = true;
+        if (resumeButton != null) resumeButton.interactable = false;
+        if (pauseMenuButton != null) pauseMenuButton.interactable = false;
+        if (pauseStatus != null) pauseStatus.text = "Returning to main menu...";
         try { await scoreWrite; await database.SetScore(0); if (this == null) return; Time.timeScale = 1; SceneManager.LoadScene("MainMenuScene"); }
-        catch (System.Exception e) { Debug.LogWarning(e); databaseStatus = "Could not reset score. Please retry."; saving = false; }
+        catch (System.Exception e) { Debug.LogWarning(e); databaseStatus = "Could not reset score. Please retry."; saving = false;
+            if (this != null) {
+                if (resumeButton != null) resumeButton.interactable = true;
+                if (pauseMenuButton != null) pauseMenuButton.interactable = true;
+                if (pauseStatus != null) pauseStatus.text = "Unable to return. Please retry.";
+            } }
     }
     void OnGUI()
     {
         if (!isDead && !levelCleared && !string.IsNullOrEmpty(databaseStatus))
             GUI.Label(new Rect(12, Screen.height - 32, Screen.width - 24, 30), databaseStatus);
-        if (!paused) return;
+        if (!paused || pausePopup != null) return;
         float x = Screen.width / 2f - 140, y = Screen.height / 2f - 90;
         GUI.Box(new Rect(x,y,280,180), "Paused");
         GUI.enabled = !saving;
