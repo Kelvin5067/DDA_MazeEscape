@@ -12,6 +12,8 @@ public class GameplayDatabase : MonoBehaviour
     string uid;
     public string Status { get; private set; } = "Connecting to Firebase...";
     public bool Ready { get; private set; }
+    public bool MusicEnabled { get; private set; } = true;
+    public bool SfxEnabled { get; private set; } = true;
     public bool SameUser => uid != null && FirebaseAuth.DefaultInstance.CurrentUser?.UserId == uid;
     public async Task<bool> Initialize(GameController game, Collectible[] items)
     {
@@ -24,6 +26,8 @@ public class GameplayDatabase : MonoBehaviour
             player = root.Child("players").Child(uid);
             var profile = await player.GetValueAsync();
             if (!profile.Child("username").Exists || !SameUser) return false;
+            MusicEnabled = PlayerSettingsController.Enabled(profile.Child("settings"), "musicEnabled");
+            SfxEnabled = PlayerSettingsController.Enabled(profile.Child("settings"), "sfxEnabled");
             int coin = 10, crystal = 30, target = 170;
             bool fallback = false;
             try {

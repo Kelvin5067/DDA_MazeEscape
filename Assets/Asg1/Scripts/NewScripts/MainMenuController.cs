@@ -12,6 +12,7 @@ public class MainMenuController : MonoBehaviour
     public TMP_Text welcome, bestScore, status, profileStatus;
     public TMP_Text username, email, highest, latest, total, successful, failed;
     public Button playButton, profileButton, historyButton, logoutButton;
+    public Button settingsButton;
     private FirebaseAuth auth;
     private bool ready;
     void Start()
@@ -47,7 +48,7 @@ public class MainMenuController : MonoBehaviour
         });
     }
     string Value(DataSnapshot s,string key,string fallback) => s.Child(key).Value?.ToString() ?? fallback;
-    void SetReady(bool value) { ready = value; playButton.interactable = profileButton.interactable = historyButton.interactable = value; logoutButton.interactable = auth != null; }
+    void SetReady(bool value) { ready = value; playButton.interactable = profileButton.interactable = historyButton.interactable = value; logoutButton.interactable = auth != null; if (settingsButton != null) settingsButton.interactable = value; }
     void Error(string message) { SetReady(false); status.text = profileStatus.text = message; }
     public void PlayMaze() { if (!ready || auth == null || auth.CurrentUser == null) return; if (!Application.CanStreamedLevelBeLoaded("Asg1")) { status.text = "Maze scene is not in the build list."; return; } SceneManager.LoadScene("Asg1"); }
     public void Logout() { if (auth != null) auth.SignOut(); GoSignIn(); }

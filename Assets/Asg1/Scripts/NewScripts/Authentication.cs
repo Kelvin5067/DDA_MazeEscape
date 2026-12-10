@@ -167,6 +167,7 @@ public class Authentication : MonoBehaviour
             var profile = new Dictionary<string, object>
             {
                 { "username", username }, { "email", email },
+                { "settings", new Dictionary<string, object> { { "musicEnabled", true }, { "sfxEnabled", true } } },
                 { "currentScore", 0 }, { "highestScore", 0 }, { "latestScore", 0 },
                 { "totalAttempts", 0 }, { "successfulAttempts", 0 }, { "failedAttempts", 0 }
             };

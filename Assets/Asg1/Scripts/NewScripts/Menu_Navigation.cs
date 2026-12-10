@@ -12,6 +12,7 @@ public class MenuNavigation : MonoBehaviour
     public GameObject mainMenuPanel;
     public GameObject playerProfilePanel;
     public GameObject scoreHistoryPanel;
+    public GameObject settingsPanel;
 
     void Start()
     {
@@ -47,6 +48,7 @@ public class MenuNavigation : MonoBehaviour
 
         if (scoreHistoryPanel != null)
             scoreHistoryPanel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
     void ShowPanel(GameObject panel)
@@ -87,6 +89,8 @@ public class MenuNavigation : MonoBehaviour
     {
         ShowPanel(playerProfilePanel);
     }
+
+    public void ShowSettings() { ShowPanel(settingsPanel); }
 
     public void ShowScoreHistory()
     {

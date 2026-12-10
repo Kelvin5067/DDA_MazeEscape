@@ -6,6 +6,7 @@
 
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 using System.Threading.Tasks;
 using UnityEngine.SceneManagement;
 
@@ -119,13 +120,20 @@ public class GameController : MonoBehaviour
     /// <summary>
     /// Initializes variables, UI text, collectibles, and background music.
     /// </summary>
+    public GameObject resultPopup;
+    public TMP_Text resultTitle, resultScore, resultStatus;
+    public Button newAttemptButton, resultMenuButton;
+    private bool resultSaved;
     private GameplayDatabase database;
     private bool ready, paused, saving;
     private string attemptId;
     private string databaseStatus = "Loading game...";
     private Task scoreWrite = Task.CompletedTask;
+    private float previousListenerVolume;
+    private void Awake() { previousListenerVolume = AudioListener.volume; AudioListener.volume = 0f; if (bgmSource != null) bgmSource.Stop(); }
     private async void Start()
     {
+        if (resultPopup != null) resultPopup.SetActive(false);
         startPosition = transform.position;
         currentHealth = maxHealth;
 
@@ -143,6 +151,8 @@ public class GameController : MonoBehaviour
         databaseStatus = database.Status == "Firebase connected" ? "" : "Using default scoring settings.";
         attemptId = database.NewAttemptId();
         ready = true;
+        AudioListener.volume = database.SfxEnabled ? previousListenerVolume : 0f;
+        if (bgmSource != null) { bgmSource.ignoreListenerVolume = true; bgmSource.mute = !database.MusicEnabled; }
         if (bgmSource != null)
         {
             bgmSource.Play();
@@ -324,7 +334,7 @@ public class GameController : MonoBehaviour
 
         if (messageText != null)
         {
-            messageText.text = "You died from lava damage!\nRestarting level...";
+            messageText.text = "You died from lava damage!";
         }
 
         FinishAttempt(false);
@@ -381,23 +391,55 @@ public class GameController : MonoBehaviour
     async void FinishAttempt(bool success)
     {
         saving = true;
+        resultSaved = false;
         int score = currentScore;
-        float start = Time.realtimeSinceStartup;
+        Time.timeScale = 0;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        ClearMessage();
+        if (resultPopup != null) resultPopup.SetActive(true);
+        resultTitle.text = success ? "LEVEL CLEARED!" : "GAME OVER";
+        resultTitle.color = success ? new Color(.48f,.85f,.60f) : new Color(1f,.52f,.52f);
+        resultScore.text = "Final Score: " + score + " / " + maxScore;
+        resultStatus.text = "Saving progress...";
+        newAttemptButton.interactable = resultMenuButton.interactable = false;
+        databaseStatus = "";
         await scoreWrite;
         while (this != null && database.SameUser)
         {
             try {
-                databaseStatus = "Saving progress...";
+                resultStatus.text = "Saving progress...";
                 await database.SaveAttempt(attemptId, score, targetScore, maxScore, success);
                 if (this == null) return;
                 Debug.Log("Result saved to Firebase");
                 databaseStatus = "";
                 saving = false;
-                Invoke("ResetGame", Mathf.Max(0.01f, 6f - (Time.realtimeSinceStartup - start)));
+                resultSaved = true;
+                resultStatus.text = "Progress saved";
+                newAttemptButton.interactable = resultMenuButton.interactable = true;
                 return;
-            } catch (System.Exception e) { Debug.LogWarning(e); databaseStatus = "Save failed. Retrying..."; await Task.Delay(3000); }
+            } catch (System.Exception e) { Debug.LogWarning(e); if (this == null) return; resultStatus.text = "Unable to save. Retrying..."; await Task.Delay(3000); }
         }
         if (this != null) { Time.timeScale = 1; SceneManager.LoadScene("AuthenticationScene"); }
+    }
+
+    public void NewAttempt()
+    {
+        if (!resultSaved || saving) return;
+        resultSaved = false;
+        resultPopup.SetActive(false);
+        Time.timeScale = 1;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        ResetGame();
+    }
+
+    public void ResultMainMenu()
+    {
+        if (!resultSaved || saving) return;
+        resultSaved = false;
+        Time.timeScale = 1;
+        SceneManager.LoadScene("MainMenuScene");
     }
 
     void Update()
@@ -410,7 +452,7 @@ public class GameController : MonoBehaviour
         bool escape = Input.GetKeyDown(KeyCode.Escape);
         #endif
         if (escape && !saving && !isDead && !levelCleared) TogglePause();
-        if (paused) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        if (paused || isDead || levelCleared) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     }
     void TogglePause()
     {
@@ -428,7 +470,7 @@ public class GameController : MonoBehaviour
     }
     void OnGUI()
     {
-        if (!string.IsNullOrEmpty(databaseStatus))
+        if (!isDead && !levelCleared && !string.IsNullOrEmpty(databaseStatus))
             GUI.Label(new Rect(12, Screen.height - 32, Screen.width - 24, 30), databaseStatus);
         if (!paused) return;
         float x = Screen.width / 2f - 140, y = Screen.height / 2f - 90;
@@ -438,7 +480,7 @@ public class GameController : MonoBehaviour
         if (GUI.Button(new Rect(x+20,y+100,240,45), "Return to Main Menu")) ReturnToMenu();
         GUI.enabled = true;
     }
-    void OnDestroy() { Time.timeScale = 1; }
+    void OnDestroy() { Time.timeScale = 1; AudioListener.volume = previousListenerVolume; }
 
     /// <summary>
     /// Clears any message currently displayed on screen.
