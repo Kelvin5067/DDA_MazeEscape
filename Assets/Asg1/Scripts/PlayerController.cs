@@ -6,6 +6,8 @@
 
 using UnityEngine;
 using TMPro;
+using System.Threading.Tasks;
+using UnityEngine.SceneManagement;
 
 public class GameController : MonoBehaviour
 {
@@ -117,13 +119,30 @@ public class GameController : MonoBehaviour
     /// <summary>
     /// Initializes variables, UI text, collectibles, and background music.
     /// </summary>
-    void Start()
+    private GameplayDatabase database;
+    private bool ready, paused, saving;
+    private string attemptId;
+    private string databaseStatus = "Loading game...";
+    private Task scoreWrite = Task.CompletedTask;
+    private async void Start()
     {
         startPosition = transform.position;
         currentHealth = maxHealth;
 
         allCollectibles = FindObjectsByType<Collectible>(FindObjectsSortMode.None);
 
+        database = GetComponent<GameplayDatabase>();
+        if (database == null) database = gameObject.AddComponent<GameplayDatabase>();
+        UpdateUI();
+        Time.timeScale = 0;
+        bool connected = await database.Initialize(this, allCollectibles);
+        if (this == null) return;
+        Time.timeScale = 1;
+        if (!connected) { SceneManager.LoadScene("AuthenticationScene"); return; }
+        Debug.Log(database.Status);
+        databaseStatus = database.Status == "Firebase connected" ? "" : "Using default scoring settings.";
+        attemptId = database.NewAttemptId();
+        ready = true;
         if (bgmSource != null)
         {
             bgmSource.Play();
@@ -136,7 +155,7 @@ public class GameController : MonoBehaviour
 
         if (controlsText != null)
         {
-            controlsText.text = "Use WASD or Arrow Keys to move";
+            controlsText.text = "Use WASD or Arrow Keys to move | Esc: Pause";
         }
 
         if (messageText != null)
@@ -152,7 +171,7 @@ public class GameController : MonoBehaviour
     /// </summary>
     void OnTriggerEnter(Collider other)
     {
-        if (isDead || levelCleared)
+        if (!ready || paused || isDead || levelCleared)
         {
             return;
         }
@@ -178,7 +197,7 @@ public class GameController : MonoBehaviour
     /// </summary>
     void OnTriggerStay(Collider other)
     {
-        if (isDead || levelCleared)
+        if (!ready || paused || isDead || levelCleared)
         {
             return;
         }
@@ -210,7 +229,7 @@ public class GameController : MonoBehaviour
     /// </summary>
     void OnInteract()
     {
-        if (isDead || levelCleared)
+        if (!ready || paused || isDead || levelCleared)
         {
             return;
         }
@@ -221,6 +240,7 @@ public class GameController : MonoBehaviour
 
             collectedCount++;
             currentScore += collectibleScript.score;
+            scoreWrite = QueueScore(scoreWrite, currentScore);
 
             collectibleScript.Collect();
 
@@ -276,7 +296,7 @@ public class GameController : MonoBehaviour
                 messageText.text = "LEVEL CLEARED!\nFinal Score: " + currentScore;
             }
 
-            Invoke("ResetGame", 6f);
+            FinishAttempt(true);
         }
         else
         {
@@ -307,7 +327,7 @@ public class GameController : MonoBehaviour
             messageText.text = "You died from lava damage!\nRestarting level...";
         }
 
-        Invoke("ResetGame", 6f);
+        FinishAttempt(false);
     }
 
     /// <summary>
@@ -333,6 +353,8 @@ public class GameController : MonoBehaviour
         currentHealth = maxHealth;
 
         currentCollectable = null;
+        currentDoor = null;
+        attemptId = database.NewAttemptId();
         isDead = false;
         levelCleared = false;
 
@@ -349,6 +371,74 @@ public class GameController : MonoBehaviour
         ClearMessage();
         UpdateUI();
     }
+
+    async Task QueueScore(Task previous, int score)
+    {
+        try { await previous; await database.SetScore(score); }
+        catch (System.Exception e) { Debug.LogWarning(e); if (this != null) databaseStatus = "Score sync failed; final result will retry."; }
+    }
+
+    async void FinishAttempt(bool success)
+    {
+        saving = true;
+        int score = currentScore;
+        float start = Time.realtimeSinceStartup;
+        await scoreWrite;
+        while (this != null && database.SameUser)
+        {
+            try {
+                databaseStatus = "Saving progress...";
+                await database.SaveAttempt(attemptId, score, targetScore, maxScore, success);
+                if (this == null) return;
+                Debug.Log("Result saved to Firebase");
+                databaseStatus = "";
+                saving = false;
+                Invoke("ResetGame", Mathf.Max(0.01f, 6f - (Time.realtimeSinceStartup - start)));
+                return;
+            } catch (System.Exception e) { Debug.LogWarning(e); databaseStatus = "Save failed. Retrying..."; await Task.Delay(3000); }
+        }
+        if (this != null) { Time.timeScale = 1; SceneManager.LoadScene("AuthenticationScene"); }
+    }
+
+    void Update()
+    {
+        if (!ready) return;
+        if (!database.SameUser) { Time.timeScale = 1; SceneManager.LoadScene("AuthenticationScene"); return; }
+        #if ENABLE_INPUT_SYSTEM
+        bool escape = UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true;
+        #else
+        bool escape = Input.GetKeyDown(KeyCode.Escape);
+        #endif
+        if (escape && !saving && !isDead && !levelCleared) TogglePause();
+        if (paused) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+    }
+    void TogglePause()
+    {
+        paused = !paused;
+        Time.timeScale = paused ? 0 : 1;
+        Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = paused;
+    }
+    async void ReturnToMenu()
+    {
+        if (saving) return;
+        saving = true;
+        try { await scoreWrite; await database.SetScore(0); if (this == null) return; Time.timeScale = 1; SceneManager.LoadScene("MainMenuScene"); }
+        catch (System.Exception e) { Debug.LogWarning(e); databaseStatus = "Could not reset score. Please retry."; saving = false; }
+    }
+    void OnGUI()
+    {
+        if (!string.IsNullOrEmpty(databaseStatus))
+            GUI.Label(new Rect(12, Screen.height - 32, Screen.width - 24, 30), databaseStatus);
+        if (!paused) return;
+        float x = Screen.width / 2f - 140, y = Screen.height / 2f - 90;
+        GUI.Box(new Rect(x,y,280,180), "Paused");
+        GUI.enabled = !saving;
+        if (GUI.Button(new Rect(x+20,y+45,240,45), "Resume")) TogglePause();
+        if (GUI.Button(new Rect(x+20,y+100,240,45), "Return to Main Menu")) ReturnToMenu();
+        GUI.enabled = true;
+    }
+    void OnDestroy() { Time.timeScale = 1; }
 
     /// <summary>
     /// Clears any message currently displayed on screen.
