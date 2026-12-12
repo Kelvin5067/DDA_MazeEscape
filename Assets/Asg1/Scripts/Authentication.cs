@@ -23,7 +23,7 @@ public class Authentication : MonoBehaviour
     private FirebaseAuth auth;
     private DatabaseReference database;
     private bool busy;
-
+    // Initialize Firebase Authentication and Realtime Database before allowing user interaction.
     void Start()
     {
         SetBusy(true);
@@ -43,7 +43,7 @@ public class Authentication : MonoBehaviour
             SetBusy(false);
         });
     }
-
+    // Disable buttons while a Firebase request is being processed to prevent repeated submissions.
     void SetBusy(bool value)
     {
         busy = value;
@@ -51,7 +51,7 @@ public class Authentication : MonoBehaviour
         foreach (Button button in authenticationButtons)
             if (button != null) button.interactable = !value;
     }
-
+    // Validate email and password inputs before submitting authentication requests.
     bool CheckInputs(string email, string password, TMP_Text status, bool registering)
     {
         status.text = "";
@@ -63,7 +63,7 @@ public class Authentication : MonoBehaviour
             status.text = "Password must contain at least 8 characters.";
         return status.text == "";
     }
-
+    // Register a new account using Firebase Authentication and return the user to the login panel.
     public void SignUp()
     {
         if (busy || auth == null) return;
@@ -91,7 +91,7 @@ public class Authentication : MonoBehaviour
             loginStatus.text = "Account created. Please sign in.";
         });
     }
-
+    // Authenticate the user with their email and password before loading their player profile.
     public void Login()
     {
         if (busy || auth == null) return;
@@ -109,7 +109,8 @@ public class Authentication : MonoBehaviour
             LoadProfile();
         });
     }
-
+    // Retrieve the player profile using the authenticated user's unique ID.
+    // New players must create a username before accessing the main menu.
     void LoadProfile()
     {
         if (auth.CurrentUser == null) return;
@@ -134,7 +135,7 @@ public class Authentication : MonoBehaviour
             }
         });
     }
-
+    // Validate the username format and check its availability in the Realtime Database.
     public void CreateUsername()
     {
         if (busy || auth == null || auth.CurrentUser == null) return;
@@ -144,6 +145,7 @@ public class Authentication : MonoBehaviour
             usernameStatus.text = "Use 3–20 letters, numbers or underscores.";
             return;
         }
+        // Convert the username to lowercase to prevent duplicate usernames with different capitalization.
         string key = username.ToLowerInvariant();
         string uid = auth.CurrentUser.UserId;
         string email = auth.CurrentUser.Email;
@@ -164,6 +166,7 @@ public class Authentication : MonoBehaviour
                 usernameStatus.text = "Username already taken.";
                 return;
             }
+            // Initialize a new player profile with default audio settings, scores and gameplay statistics.
             var profile = new Dictionary<string, object>
             {
                 { "username", username }, { "email", email },
@@ -171,6 +174,7 @@ public class Authentication : MonoBehaviour
                 { "currentScore", 0 }, { "highestScore", 0 }, { "latestScore", 0 },
                 { "totalAttempts", 0 }, { "successfulAttempts", 0 }, { "failedAttempts", 0 }
             };
+            // Save the player profile and username mapping together using a single database update.
             var updates = new Dictionary<string, object>
             {
                 { "players/" + uid, profile }, { "usernames/" + key, uid }
@@ -188,7 +192,7 @@ public class Authentication : MonoBehaviour
             });
         });
     }
-
+    // Check whether the main menu scene is available before loading it.
     void OpenMainMenu()
     {
         if (!Application.CanStreamedLevelBeLoaded("MainMenuScene"))
@@ -198,7 +202,7 @@ public class Authentication : MonoBehaviour
         }
         SceneManager.LoadScene("MainMenuScene");
     }
-
+    // Send a password reset link to the user's email address through Firebase Authentication.
     public void ForgotPassword()
     {
         if (busy || auth == null) return;
@@ -218,7 +222,7 @@ public class Authentication : MonoBehaviour
             resetStatus.text = "If an account exists, check your email for a reset link.";
         });
     }
-
+    // Convert Firebase authentication errors into user-friendly messages and log technical errors in the Unity Console.
     bool ShowFailure(Task task, TMP_Text status, bool resetting = false)
     {
         if (task.IsCanceled) { status.text = "Request cancelled. Please try again."; return true; }

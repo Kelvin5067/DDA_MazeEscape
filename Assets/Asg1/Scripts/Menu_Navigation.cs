@@ -13,7 +13,7 @@ public class MenuNavigation : MonoBehaviour
     public GameObject playerProfilePanel;
     public GameObject scoreHistoryPanel;
     public GameObject settingsPanel;
-
+    // Display the appropriate starting panel depending on the scene.
     void Start()
     {
         if (signInPanel != null)
@@ -25,7 +25,7 @@ public class MenuNavigation : MonoBehaviour
             ShowMainMenu();
         }
     }
-
+    // Hide all assigned UI panels to prevent multiple panels from appearing at the same time.
     void HideAllPanels()
     {
         if (signInPanel != null)
@@ -50,7 +50,7 @@ public class MenuNavigation : MonoBehaviour
             scoreHistoryPanel.SetActive(false);
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }
-
+    // Hide the existing panels before displaying the selected panel.
     void ShowPanel(GameObject panel)
     {
         if (panel == null)
@@ -59,7 +59,7 @@ public class MenuNavigation : MonoBehaviour
         HideAllPanels();
         panel.SetActive(true);
     }
-
+    // Navigation functions for the authentication panels.
     public void ShowSignIn()
     {
         ShowPanel(signInPanel);
@@ -79,7 +79,7 @@ public class MenuNavigation : MonoBehaviour
     {
         ShowPanel(createUsernamePanel);
     }
-
+    // Navigation functions for the main menu, player profile, settings and score history panels.
     public void ShowMainMenu()
     {
         ShowPanel(mainMenuPanel);

@@ -1,9 +1,3 @@
-/*
- * Author: Kelvin Teo
- * Date: 14 June 2026
- * Description: Controls collectibles, score, health, lava damage, goal area, UI, respawn, and BGM.
- */
-
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -118,7 +112,7 @@ public class GameController : MonoBehaviour
     public TextMeshProUGUI messageText;
 
     /// <summary>
-    /// Initializes variables, UI text, collectibles, and background music.
+    /// Stores UI references for the result popup and pause menu.
     /// </summary>
     public GameObject resultPopup;
     public TMP_Text resultTitle, resultScore, resultStatus;
@@ -126,6 +120,7 @@ public class GameController : MonoBehaviour
     public GameObject pausePopup;
     public Button resumeButton, pauseMenuButton;
     public TMP_Text pauseStatus;
+    // Track the gameplay session, database connection and result saving status.
     private bool resultSaved;
     private GameplayDatabase database;
     private bool ready, paused, saving;
@@ -133,7 +128,9 @@ public class GameController : MonoBehaviour
     private string databaseStatus = "Loading game...";
     private Task scoreWrite = Task.CompletedTask;
     private float previousListenerVolume;
+    // Temporarily mute game audio until the player's saved audio settings are loaded.
     private void Awake() { previousListenerVolume = AudioListener.volume; AudioListener.volume = 0f; if (bgmSource != null) bgmSource.Stop(); }
+    // Initialize gameplay, retrieve Firebase settings and prepare the player for a new attempt.
     private async void Start()
     {
         if (resultPopup != null) resultPopup.SetActive(false);
@@ -142,7 +139,7 @@ public class GameController : MonoBehaviour
         currentHealth = maxHealth;
 
         allCollectibles = FindObjectsByType<Collectible>(FindObjectsSortMode.None);
-
+        // Initialize the gameplay database and pause the game while waiting for Firebase.
         database = GetComponent<GameplayDatabase>();
         if (database == null) database = gameObject.AddComponent<GameplayDatabase>();
         UpdateUI();
@@ -155,6 +152,7 @@ public class GameController : MonoBehaviour
         databaseStatus = database.Status == "Firebase connected" ? "" : "Using default scoring settings.";
         attemptId = database.NewAttemptId();
         ready = true;
+        // Apply the player's saved music and sound effect preferences.
         AudioListener.volume = database.SfxEnabled ? previousListenerVolume : 0f;
         if (bgmSource != null) { bgmSource.ignoreListenerVolume = true; bgmSource.mute = !database.MusicEnabled; }
         if (bgmSource != null)
@@ -251,7 +249,7 @@ public class GameController : MonoBehaviour
         if (currentCollectable != null)
         {
             Collectible collectibleScript = currentCollectable.GetComponent<Collectible>();
-
+            // Increase the collectible count and player score before queuing the database update.
             collectedCount++;
             currentScore += collectibleScript.score;
             scoreWrite = QueueScore(scoreWrite, currentScore);
@@ -324,7 +322,7 @@ public class GameController : MonoBehaviour
     }
 
     /// <summary>
-    /// Handles player death and initiates level reset.
+    /// Handles player death and completes the current attempt as failed.
     /// </summary>
     void PlayerDied()
     {
@@ -368,6 +366,7 @@ public class GameController : MonoBehaviour
 
         currentCollectable = null;
         currentDoor = null;
+        // Generate a new database key for the next gameplay attempt.
         attemptId = database.NewAttemptId();
         isDead = false;
         levelCleared = false;
@@ -385,13 +384,13 @@ public class GameController : MonoBehaviour
         ClearMessage();
         UpdateUI();
     }
-
+    // Process score updates in sequence to prevent earlier updates from overwriting newer scores.
     async Task QueueScore(Task previous, int score)
     {
         try { await previous; await database.SetScore(score); }
         catch (System.Exception e) { Debug.LogWarning(e); if (this != null) databaseStatus = "Score sync failed; final result will retry."; }
     }
-
+    // End the gameplay attempt, display the result popup and save the final result to Firebase.
     async void FinishAttempt(bool success)
     {
         saving = true;
@@ -408,6 +407,8 @@ public class GameController : MonoBehaviour
         resultStatus.text = "Saving progress...";
         newAttemptButton.interactable = resultMenuButton.interactable = false;
         databaseStatus = "";
+        // Wait for pending score updates and retry saving the final result if a database error occurs.
+        // Enable the result buttons only after the attempt has been saved successfully.
         await scoreWrite;
         while (this != null && database.SameUser)
         {
@@ -426,7 +427,7 @@ public class GameController : MonoBehaviour
         }
         if (this != null) { Time.timeScale = 1; SceneManager.LoadScene("AuthenticationScene"); }
     }
-
+    // Allow the player to restart the maze after the previous attempt has been saved.
     public void NewAttempt()
     {
         if (!resultSaved || saving) return;
@@ -437,7 +438,7 @@ public class GameController : MonoBehaviour
         Cursor.visible = false;
         ResetGame();
     }
-
+    // Return to the main menu after successfully saving the completed attempt.
     public void ResultMainMenu()
     {
         if (!resultSaved || saving) return;
@@ -445,7 +446,7 @@ public class GameController : MonoBehaviour
         Time.timeScale = 1;
         SceneManager.LoadScene("MainMenuScene");
     }
-
+    // Monitor the authenticated session and detect the Escape key for pausing gameplay.
     void Update()
     {
         if (!ready) return;
@@ -458,6 +459,7 @@ public class GameController : MonoBehaviour
         if (escape && !saving && !isDead && !levelCleared) TogglePause();
         if (paused || isDead || levelCleared) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
     }
+    // Pause or resume gameplay while controlling cursor visibility and the pause menu.
     void TogglePause()
     {
         paused = !paused;
@@ -469,6 +471,8 @@ public class GameController : MonoBehaviour
     }
     public void ResumeGame() { if (paused && !saving) TogglePause(); }
     public void PauseMainMenu() { if (paused && !saving) ReturnToMenu(); }
+    // Wait for pending score updates and reset the current database score before returning to the main menu.
+    // Unfinished attempts are not recorded in the player's score history.
     async void ReturnToMenu()
     {
         if (saving) return;

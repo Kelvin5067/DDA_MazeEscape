@@ -15,6 +15,7 @@ public class ScoreHistoryController : MonoBehaviour
     readonly List<GameObject> rows = new List<GameObject>();
     int request;
     RectTransform headerStrip;
+    // Keep the score history headers aligned with the scrollable content area.
     void LateUpdate() {
         if (headerStrip == null || scroll == null || scroll.viewport == null) return;
         var corners = new Vector3[4];
@@ -25,6 +26,7 @@ public class ScoreHistoryController : MonoBehaviour
         headerStrip.localPosition = new Vector3((left + right) / 2f, 0, 0);
         headerStrip.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(0, right-left));
     }
+    // Dynamically create column headers for the date, result and score.
     void PrepareHeaders() {
         if (headers == null || headerStrip != null) return;
         headers.text = "";
@@ -41,8 +43,10 @@ public class ScoreHistoryController : MonoBehaviour
         Cell(headerStrip,"Result",1f,gold);
         Cell(headerStrip,"Score / Maximum",1.4f,gold);
     }
+    // Refresh score history when the panel opens and invalidate pending requests when it closes.
     void OnEnable() { Refresh(); }
     void OnDisable() { request++; }
+    // Clear existing history rows and prepare the interface to load updated attempt records.
     public void Refresh()
     {
         PrepareHeaders();
@@ -58,10 +62,13 @@ public class ScoreHistoryController : MonoBehaviour
             var user = auth.CurrentUser;
             if (user == null) { emptyState.text = "Please sign in again."; return; }
             string uid = user.UserId;
+            // Retrieve the score history belonging to the authenticated player.
             FirebaseDatabase.DefaultInstance.RootReference.Child("players").Child(uid).Child("attempts").GetValueAsync().ContinueWithOnMainThread(t => {
+                // Ignore outdated database responses and verify that the authenticated user has not changed.
                 if (this == null || token != request || !isActiveAndEnabled) return;
                 if (auth.CurrentUser?.UserId != uid) { emptyState.text = "Please sign in again."; return; }
                 if (t.IsFaulted || t.IsCanceled) { emptyState.text = "Unable to load history. Reopen this panel to retry."; Debug.LogWarning(t.Exception); return; }
+                // Sort gameplay attempts by timestamp, displaying the most recent attempts first.
                 var attempts = new List<DataSnapshot>(t.Result.Children);
                 attempts.Sort((a,b) => { int c = Number(b,"timestamp").CompareTo(Number(a,"timestamp")); return c != 0 ? c : string.CompareOrdinal(b.Key,a.Key); });
                 if (attempts.Count == 0) { emptyState.text = "No attempts to display yet."; return; }
@@ -74,8 +81,11 @@ public class ScoreHistoryController : MonoBehaviour
             });
         } catch (Exception e) { emptyState.text = "Unable to load history. Reopen this panel to retry."; Debug.LogWarning(e); }
     }
+    // Safely retrieve numeric and text values from Firebase with fallback values.
     static long Number(DataSnapshot s,string key) => long.TryParse(s.Child(key).Value?.ToString(),out long n) ? n : 0;
     static string Value(DataSnapshot s,string key) => s.Child(key).Value?.ToString() ?? "—";
+    // Dynamically generate a history row containing the local date and time, result and final score.
+    // Use different text colours to distinguish successful and failed attempts.
     void AddRow(DataSnapshot a)
     {
         string date = "Unknown date";
@@ -95,6 +105,7 @@ public class ScoreHistoryController : MonoBehaviour
         Cell(row.transform,Value(a,"score")+" / "+Value(a,"maxScore"),1.4f,Color.white);
         rows.Add(row);
     }
+    // Create reusable text cells with automatic sizing and proportional column widths.
     void Cell(Transform parent,string value,float weight,Color color)
     {
         var obj = new GameObject("Cell",typeof(RectTransform),typeof(TextMeshProUGUI),typeof(LayoutElement));

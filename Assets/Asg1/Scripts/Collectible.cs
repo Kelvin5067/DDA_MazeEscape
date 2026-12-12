@@ -1,8 +1,4 @@
-/*
- * Author: Kelvin Teo
- * Date: 14 June 2026
- * Description: Handles collectible items such as coins and crystals.
- */
+
 
 using UnityEngine;
 
